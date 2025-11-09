@@ -145,6 +145,4 @@
     </LinearLayout>
 
 
-    <!-- Aquí iría un RecyclerView para el historial en el futuro -->
-
 </androidx.constraintlayout.widget.ConstraintLayout>
