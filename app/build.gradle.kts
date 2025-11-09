@@ -3,13 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.nickdev.mensajesapsti_go"
-    compileSdk {
-        version = release(36)
-    }
+    namespace = "com.nickdev.mensajesapsti"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nickdev.mensajesapsti_go"
+        applicationId = "com.nickdev.mensajesapsti"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -31,9 +29,14 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    buildFeatures{
+        viewBinding = true
+    }
 }
 
 dependencies {
+    implementation (libs.circleimageview)
+
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)
@@ -41,4 +44,8 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+
+
+    implementation(libs.cardview)
+    implementation(libs.recyclerview)
 }

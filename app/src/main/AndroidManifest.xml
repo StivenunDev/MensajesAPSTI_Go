@@ -12,6 +12,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MensajesAPSTI_Go">
         <activity
+            android:name="com.nickdev.mensajesapsti_go.ui.activity.Cuenta"
+            android:exported="false" />
+        <activity
+            android:name="com.nickdev.mensajesapsti_go.ui.activity.Notificacion"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity.LoginActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.activity.MainActivity"
             android:exported="true">
             <intent-filter>
