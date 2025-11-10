@@ -34,7 +34,7 @@ public class DialogoPerfilUser extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            estudiante = getArguments().getParcelable(ARG_ESTUDIANTE, Estudiante.class);
+            estudiante = (Estudiante) getArguments().getParcelable(ARG_ESTUDIANTE);
         }
         // Asegura que el diálogo no tenga título ni fondo (para mostrar solo la CardView)
         setStyle(DialogFragment.STYLE_NO_TITLE, 0);

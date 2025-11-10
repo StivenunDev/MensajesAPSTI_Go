@@ -29,7 +29,7 @@ public class Notificacion extends AppCompatActivity {
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
+                    Uri uri = (Uri) result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
                     String name = "Silencio";
                     if (uri != null) {
                         android.media.Ringtone r = RingtoneManager.getRingtone(this, uri);
