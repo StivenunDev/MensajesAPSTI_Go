@@ -1,66 +1,68 @@
 package com.nickdev.mensajesapsti_go.ui.dialog;
 
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.NonNull;
+import androidx.fragment.app.DialogFragment; // Importar DialogFragment
+import androidx.lifecycle.ViewModelProvider;
+
+import com.nickdev.mensajesapsti.databinding.FragmentDialogoFiltroMensajeBinding; // Importar ViewBinding
+import com.nickdev.mensajesapsti_go.ui.viewmodel.MainViewModel;
 import com.nickdev.mensajesapsti.R;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link DialogoFiltroMensaje#newInstance} factory method to
- * create an instance of this fragment.
- */
-public class DialogoFiltroMensaje extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+public class DialogoFiltroMensaje extends DialogFragment {
+    private FragmentDialogoFiltroMensajeBinding binding;
+    private MainViewModel mainViewModel;
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
 
     public DialogoFiltroMensaje() {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment DialogoFiltroMensaje.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static DialogoFiltroMensaje newInstance(String param1, String param2) {
-        DialogoFiltroMensaje fragment = new DialogoFiltroMensaje();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+
+        // 1. Obtener el ViewModel compartido de la MainActivity
+        // Esto permite que el diálogo se comunique con el ViewModel de la actividad
+        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+
+        // 2. Aplicar estilo para que se muestre como un diálogo (sin título, fondo transparente)
+        setStyle(DialogFragment.STYLE_NO_TITLE, 0);
+    }
+
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        binding = FragmentDialogoFiltroMensajeBinding.inflate(inflater, container, false);
+
+        // 3. Configurar listeners
+        // - "por el momento permetira mostrar todos los mensajes"
+        binding.btnFiltrarTodo.setOnClickListener(v -> {
+
+            // 4. Llama al ViewModel para que recargue la lista completa de mensajes
+            // (El método loadMessages() actualmente resetea la lista con los datos de prueba)
+            mainViewModel.loadMessages();
+
+            // 5. Cierra el diálogo
+            dismiss();
+        });
+
+        // (Aquí se añadirían los listeners para los filtros de carrera y ciclo en el futuro)
+
+        return binding.getRoot();
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_dialogo_filtro_mensaje, container, false);
+    public void onDestroyView() {
+        super.onDestroyView();
+        // Limpiar la referencia al binding
+        binding = null;
     }
 }
