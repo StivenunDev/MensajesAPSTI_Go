@@ -8,12 +8,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:openDrawer="start"
+
     tools:context="com.nickdev.mensajesapsti_go.ui.activity.MainActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/white">
+        android:background="@color/white"
+        android:fitsSystemWindows="true"
+        >
 
         <!-- Barra superior personalizada -->
         <com.google.android.material.appbar.AppBarLayout

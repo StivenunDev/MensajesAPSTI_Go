@@ -35,6 +35,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.gson)
     implementation (libs.circleimageview)
 
     implementation(libs.appcompat)

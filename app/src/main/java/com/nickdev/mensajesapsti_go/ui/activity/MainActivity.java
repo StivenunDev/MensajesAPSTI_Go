@@ -39,11 +39,12 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
-        setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.activity_main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -80,8 +81,7 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
             DialogoPerfilUser dialogoPerfil = DialogoPerfilUser.newInstance(currentEstudiante);
             dialogoPerfil.show(getSupportFragmentManager(), "DialogoPerfilUser");
         });
-// --- NUEVO: Listener para el Filtro General ---
-        // - "en la esquina superior izquierda del main activity se observa un icono de filtro que al ser precionado mostrara el dialogo de filtro"
+        // Filtro General ---
         binding.imgMenu.setOnClickListener(v -> {
             DialogoFiltroMensaje dialogoFiltro = new DialogoFiltroMensaje();
             dialogoFiltro.show(getSupportFragmentManager(), "DialogoFiltroMensaje");
@@ -90,7 +90,7 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
 
 
         // Filtro de Fecha (Calendario)
-        binding.imgMenu.setOnClickListener(v -> {
+        binding.imgCalendario.setOnClickListener(v -> {
             // - "precionarlo me permitirá seleccionar una fecha para después filtrar"
             Toast.makeText(this, "Selector de fecha (próximamente)", Toast.LENGTH_SHORT).show();
             // (Lógica del DatePickerDialog iría aquí)
@@ -139,12 +139,8 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
         // Observar el estado del modo selección
         viewModel.getIsSelectionMode().observe(this, isSelected -> {
             messageAdapter.setSelectionMode(isSelected);
-            if (isSelected) {
-                // - "solo aparecerá cuando se mantenga precionado"
-                binding.linearLayout.findViewById(R.id.imgbMasOpciones).setVisibility(View.VISIBLE);
-            } else {
-                binding.linearLayout.findViewById(R.id.imgbMasOpciones).setVisibility(View.GONE);
-            }
+            int visibility = isSelected ? View.VISIBLE : View.GONE;
+            binding.linearLayout.findViewById(R.id.imgbMasOpciones).setVisibility(visibility);
         });
     }
 
