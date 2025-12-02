@@ -5,8 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/login_background"
-     tools:context="com.nickdev.mensajesapsti_go.ui.activity.LoginActivity">
-
+    tools:context="com.nickdev.mensajesapsti_go.ui.activity.LoginActivity">
 
     <!-- Indicador de Carga -->
 
@@ -58,7 +57,8 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:textColorHint="@color/login_form_text"
-        android:textColorLink="#9C27B0"
+        android:textColorLink="#570B64"
+        android:textColor="#000000"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.51"
@@ -76,6 +76,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:textColorHint="@color/login_form_text"
+        android:textColor="#000000"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/txtEmail"
         app:layout_constraintHorizontal_bias="0.444"
@@ -106,7 +107,7 @@
         app:layout_constraintVertical_bias="0.0" />
 
     <TextView
-        android:id="@+id/lblOlvidoContraseña"
+        android:id="@+id/lblCrearCuenta"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:autoSizeMaxTextSize="14sp"
@@ -114,7 +115,7 @@
         android:autoSizeTextType="uniform"
         android:text="@string/forgot_password"
         android:textAlignment="center"
-        android:textColor="@color/login_background"
+        android:textColor="#EA3F3F"
         android:textSize="18sp"
         app:layout_constraintBottom_toTopOf="@+id/loadingProgressBar"
         app:layout_constraintEnd_toEndOf="parent"
@@ -163,7 +164,6 @@
         android:id="@+id/textView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/adlam_display"
         android:text="NOTIFICACIÓN"
         android:textAlignment="center"
         android:textColor="@color/white"
@@ -205,7 +205,6 @@
         android:id="@+id/textView3"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/adlam_display"
         android:text="BIENVENIDO"
         android:autoSizeTextType="uniform"
         android:textAlignment="center"

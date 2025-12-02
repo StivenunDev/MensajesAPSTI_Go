@@ -2,15 +2,19 @@ package com.nickdev.mensajesapsti_go.util;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.google.gson.Gson; // Necesitarás añadir esta dependencia
+import com.google.gson.Gson;
 import com.nickdev.mensajesapsti_go.data.model.Estudiante;
+
 public class SessionManager {
 
     private final SharedPreferences prefs;
     private final SharedPreferences.Editor editor;
     private final Gson gson;
 
+    // Nombre del archivo de preferencias compartidas
     private static final String PREF_NAME = "AppSession";
+
+    // Claves para los datos
     private static final String KEY_IS_LOGGED_IN = "isLoggedIn";
     private static final String KEY_ESTUDIANTE = "estudianteData";
     private static final String KEY_AUTH_TOKEN = "authToken";
@@ -20,8 +24,11 @@ public class SessionManager {
         editor = prefs.edit();
         gson = new Gson();
     }
+
     /**
      * Guarda la sesión del usuario al iniciar sesión.
+     * @param estudiante Objeto estudiante recibido del backend
+     * @param token Token JWT recibido del backend
      */
     public void saveSession(Estudiante estudiante, String token) {
         editor.putBoolean(KEY_IS_LOGGED_IN, true);
@@ -40,6 +47,7 @@ public class SessionManager {
     public boolean isLoggedIn() {
         return prefs.getBoolean(KEY_IS_LOGGED_IN, false);
     }
+
     /**
      * Recupera los datos del estudiante guardados.
      */
@@ -53,6 +61,7 @@ public class SessionManager {
 
     /**
      * Recupera el Token de autenticación.
+     * Úsalo en tu AuthInterceptor.
      */
     public String getAuthToken() {
         return prefs.getString(KEY_AUTH_TOKEN, null);

@@ -49,4 +49,15 @@ dependencies {
 
     implementation(libs.cardview)
     implementation(libs.recyclerview)
+
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+
+    // Gson (Conversor JSON para Retrofit)
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+
+    // OkHttp (Para interceptores, como el de Logging y Auth)
+    implementation("com.squareup.okhttp3:logging-interceptor:5.3.1")
+
+    // EncryptedSharedPreferences (Para guardar el token de forma segura)
+    implementation("androidx.security:security-crypto:1.1.0")
 }
