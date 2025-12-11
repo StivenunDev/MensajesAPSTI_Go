@@ -1,6 +1,7 @@
 package com.nickdev.mensajesapsti_go.data.model;
 import android.os.Parcel;
 import android.os.Parcelable;
+import com.google.gson.annotations.SerializedName;
 
 public class Estudiante implements Parcelable {
     private int id;
@@ -8,7 +9,11 @@ public class Estudiante implements Parcelable {
     private String apellidos;
     private String correo;
     // URL o path local de la foto de perfil (no existe en la BD, es para el frontend)
+    @SerializedName("fotoUrl")
     private String profileImageUrl;
+
+
+
 
     public Estudiante(int id, String nombres, String apellidos, String correo, String profileImageUrl) {
         this.id = id;

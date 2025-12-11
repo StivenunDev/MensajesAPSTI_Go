@@ -6,7 +6,6 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-
 import com.nickdev.mensajesapsti_go.data.network.ApiClient;
 import com.nickdev.mensajesapsti_go.data.network.ApiService;
 import com.nickdev.mensajesapsti_go.data.network.models.LoginRequest;
@@ -28,8 +27,10 @@ public class LoginViewModel extends AndroidViewModel {
 
     public LoginViewModel(@NonNull Application application) {
         super(application);
-        // Inicializamos API y SessionManager
-        apiService = ApiClient.getClient(application);
+
+        // CORRECCIÓN AQUÍ: Usamos getPublicClient() porque para el login no necesitamos enviar token.
+        apiService = ApiClient.getPublicClient();
+
         sessionManager = new SessionManager(application);
     }
 
@@ -50,21 +51,15 @@ public class LoginViewModel extends AndroidViewModel {
                 if (response.isSuccessful() && response.body() != null) {
                     // Guardar sesión
                     String token = response.body().getAccessToken();
-                    // OJO: Si tu backend NO devuelve el objeto estudiante en el login,
-                    // aquí deberías hacer otra llamada a getPerfil(id).
-                    // Asumimos por ahora que sí lo devuelve o que guardarás solo el token primero.
 
                     if (response.body().getEstudiante() != null) {
                         sessionManager.saveSession(response.body().getEstudiante(), token);
                         loginSuccess.setValue(true);
                     } else {
-                        // Caso especial: Login ok pero faltan datos de usuario
-                        // Podrías guardar solo token y pedir perfil después
                         loginError.setValue("Error: No se recibieron datos del usuario.");
                     }
 
                 } else {
-                    // Error de credenciales (401) u otro
                     if (response.code() == 401) {
                         loginError.setValue("Correo o contraseña incorrectos.");
                     } else {

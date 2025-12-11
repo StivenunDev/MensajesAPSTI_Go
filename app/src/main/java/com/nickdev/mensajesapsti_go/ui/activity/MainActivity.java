@@ -1,13 +1,21 @@
 package com.nickdev.mensajesapsti_go.ui.activity;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,7 +31,9 @@ import com.nickdev.mensajesapsti_go.ui.dialog.DialogoFiltroMensaje;
 import com.nickdev.mensajesapsti_go.ui.dialog.DialogoPerfilUser;
 import com.nickdev.mensajesapsti.databinding.ActivityMainBinding;
 import com.nickdev.mensajesapsti_go.ui.viewmodel.MainViewModel;
+import com.nickdev.mensajesapsti_go.util.SessionManager;
 
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import java.util.List;
 
 
@@ -34,12 +44,23 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
     private AdapterMensaje messageAdapter;
     private Estudiante currentEstudiante; // Simulación del estudiante logueado
 
+    private SessionManager sessionManager;
+    private final ActivityResultLauncher<String> requestPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    Log.d("DEBUG_NOTIF", "Permiso concedido por el usuario.");
+                } else {
+                    Log.d("DEBUG_NOTIF", "Permiso denegado por el usuario.");
+                    Toast.makeText(this, "Sin permiso, no recibirás avisos de mensajes", Toast.LENGTH_LONG).show();
+                }
+            });
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-
+        sessionManager = new SessionManager(this);
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -50,11 +71,26 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        currentEstudiante = new Estudiante(1, "Nick", "Steven", "nick_owo@gmail.com", null);
+        currentEstudiante = sessionManager.getEstudiante();
+
+        if (currentEstudiante == null) {
+
+            Intent intent = new Intent(this, LoginActivity.class);
+
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+            startActivity(intent);
+            finish();
+            return;
+        }
+
+        viewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
         setupRecyclerView();
         setupListeners();
         setupObservers();
+
+        viewModel.registerDeviceFCM();
     }
 
     private void setupRecyclerView() {
@@ -87,14 +123,13 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
             dialogoFiltro.show(getSupportFragmentManager(), "DialogoFiltroMensaje");
         });
 
-
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            // Al deslizar, pedimos al ViewModel que cargue de nuevo
+            viewModel.loadMessages();
+        });
 
         // Filtro de Fecha (Calendario)
-        binding.imgCalendario.setOnClickListener(v -> {
-            // - "precionarlo me permitirá seleccionar una fecha para después filtrar"
-            Toast.makeText(this, "Selector de fecha (próximamente)", Toast.LENGTH_SHORT).show();
-            // (Lógica del DatePickerDialog iría aquí)
-        });
+
 
         // Opciones (Copiar/Compartir)
         binding.imgbMasOpciones.setOnClickListener(v -> {
@@ -128,19 +163,45 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
         viewModel.getMessages().observe(this, messages -> {
             messageAdapter.updateList(messages);
 
+            binding.swipeRefresh.setRefreshing(false);
+
             // Lógica de fecha predeterminada
-            // "de forma predeterminada la fecha será de un mes atrás al actual"
-            // (Simulamos la fecha del último mensaje)
             if (!messages.isEmpty()) {
-                binding.tvFecha.setText(messages.get(0).getFechaHora().split(" ")[0]);
+                Mensaje ultimoMensaje = messages.get(0);
+
+                // --- CORRECCIÓN DE SEGURIDAD ---
+                if (ultimoMensaje.getFechaHora() != null) {
+                    // Verificamos si es formato ISO (con T) o normal (con espacio)
+                    String fechaRaw = ultimoMensaje.getFechaHora();
+                    String fechaSolo = fechaRaw;
+
+                    if (fechaRaw.contains("T")) {
+                        fechaSolo = fechaRaw.split("T")[0]; // Formato Backend: 2025-11-30T...
+                    } else if (fechaRaw.contains(" ")) {
+                        fechaSolo = fechaRaw.split(" ")[0]; // Formato SQL: 2025-11-30 11:57...
+                    }
+
+                    binding.tvFecha.setText(fechaSolo);
+                } else {
+                    binding.tvFecha.setText("Sin fecha");
+                }
+            }
+        });
+
+        viewModel.getIsLoading().observe(this, isLoading -> {
+            // Sincronizar estado de carga con la ruedita
+            // Solo activar la ruedita si NO estamos refrescando manualmente (para evitar conflictos visuales)
+            if (!binding.swipeRefresh.isRefreshing()) {
+                binding.swipeRefresh.setRefreshing(isLoading);
             }
         });
 
         // Observar el estado del modo selección
         viewModel.getIsSelectionMode().observe(this, isSelected -> {
             messageAdapter.setSelectionMode(isSelected);
-            int visibility = isSelected ? View.VISIBLE : View.GONE;
-            binding.linearLayout.findViewById(R.id.imgbMasOpciones).setVisibility(visibility);
+            // Asegúrate de que R.id.imgbMasOpciones existe dentro del layout incluido o directo
+            // Si da error, usa binding.imgbMasOpciones directamente si es accesible
+            binding.imgbMasOpciones.setVisibility(isSelected ? View.VISIBLE : View.GONE);
         });
     }
 
@@ -160,6 +221,24 @@ public class MainActivity extends AppCompatActivity implements AdapterMensaje.On
         // Seleccionamos el primer item que inició el long press
         message.setSelected(true);
         messageAdapter.notifyDataSetChanged();
+    }
+
+    private void preguntarPermisoNotificacion() {
+        // 1. Verificamos versión
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Estamos en Android 13+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED) {
+
+                Log.d("DEBUG_NOTIF", "Pidiendo permiso al usuario..."); // <--- Mira si sale esto
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                Log.d("DEBUG_NOTIF", "El permiso YA estaba concedido."); // <--- O esto
+            }
+        } else {
+            // Estamos en Android 12 o inferior
+            Log.d("DEBUG_NOTIF", "No es necesario pedir permiso en esta versión de Android."); // <--- O esto
+        }
     }
 
 }

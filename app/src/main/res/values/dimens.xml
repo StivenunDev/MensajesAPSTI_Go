@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="dialog_width">320dp</dimen>
+    <dimen name="dialog_margin_top">80dp</dimen>
+
+</resources>

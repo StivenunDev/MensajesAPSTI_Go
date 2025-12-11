@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "412483373848",
+    "project_id": "notificacionesapsti-dev",
+    "storage_bucket": "notificacionesapsti-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:412483373848:android:b189368a920eac4a396c6d",
+        "android_client_info": {
+          "package_name": "com.nickdev.mensajesapsti"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbB92D70U05hMXHq0CjJcvCineZ9DxDPc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

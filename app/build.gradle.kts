@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -60,4 +61,13 @@ dependencies {
 
     // EncryptedSharedPreferences (Para guardar el token de forma segura)
     implementation("androidx.security:security-crypto:1.1.0")
+
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+
+    implementation("com.google.firebase:firebase-messaging:23.4.0")
+    implementation(platform("com.google.firebase:firebase-bom:34.6.0"))
+
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    implementation("com.google.firebase:firebase-messaging:23.4.0")
 }

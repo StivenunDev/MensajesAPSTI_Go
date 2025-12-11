@@ -1,82 +1,78 @@
 package com.nickdev.mensajesapsti_go.ui.activity;
+
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
-
-import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
-
+import com.bumptech.glide.Glide;
 import com.nickdev.mensajesapsti.R;
-import com.nickdev.mensajesapsti.databinding.ActivityCuentaBinding; // Importar ViewBinding
-import com.nickdev.mensajesapsti_go.ui.dialog.DialogoCambioContrasenia;
+import com.nickdev.mensajesapsti.databinding.ActivityCuentaBinding;
 import com.nickdev.mensajesapsti_go.ui.viewmodel.CuentaViewModel;
+
 public class Cuenta extends AppCompatActivity {
 
     private ActivityCuentaBinding binding;
     private CuentaViewModel viewModel;
 
-
-    // Launcher para el selector de imágenes de la galería
-    private final ActivityResultLauncher<Intent> pickImageLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
-                    Uri imageUri = result.getData().getData();
-                    viewModel.setNewProfileImageUri(imageUri);
+    // Selector de imágenes
+    private final ActivityResultLauncher<String> pickImageLauncher = registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            uri -> {
+                if (uri != null) {
+                    viewModel.updateProfileImage(uri);
                 }
             });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         binding = ActivityCuentaBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
         viewModel = new ViewModelProvider(this).get(CuentaViewModel.class);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.activity_cuenta), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
         setupListeners();
         setupObservers();
     }
 
     private void setupListeners() {
-        // - "permitirá seleccionar una imagen de la galería del celular"
+        // Cambiar Foto
         binding.llyCambiarFotoPerfil.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK);
-            intent.setType("image/*");
-            pickImageLauncher.launch(intent);
+            pickImageLauncher.launch("image/*");
         });
 
-        // - "al ser precionado el tv de cambiar contraseña se abrirá el fragmento"
-        binding.rvCambiarContrasenia.setOnClickListener(v -> {
-            DialogoCambioContrasenia dialog = new DialogoCambioContrasenia();
-            dialog.show(getSupportFragmentManager(), "DialogoCambioContrasenia");
-        });
+        // Cerrar Sesión (Necesitas agregar un botón o usar uno existente en tu XML)
+        // Suponiendo que tienes un layout que permita logout, o si usas el del DialogoPerfil:
+        // Si no tienes botón de logout en activity_cuenta.xml, puedes agregarlo.
 
-        // Botón de atrás en la Toolbar
         binding.tobCuenta.setNavigationOnClickListener(v -> finish());
     }
 
     private void setupObservers() {
-        // Observar la URI de la imagen de perfil
-        viewModel.getProfileImageUri().observe(this, uri -> {
-            binding.imgImagenPerfilDPU.setImageURI(uri);
-            Toast.makeText(this, "Foto de perfil actualizada (simulación).", Toast.LENGTH_SHORT).show();
+        // Mostrar datos del usuario
+        viewModel.getEstudianteData().observe(this, estudiante -> {
+            if (estudiante != null) {
+
+                // Cargar Imagen
+                String url = estudiante.getProfileImageUrl(); // O getFotoUrl()
+                if (url != null && !url.startsWith("http")) {
+                    url = "http://192.168.1.40:3000/" + url; // Tu IP
+                }
+
+                Glide.with(this)
+                        .load(url)
+                        .placeholder(R.drawable.usuarioreceptor)
+                        .error(R.drawable.usuarioreceptor)
+                        .fallback(R.drawable.usuarioreceptor)
+                        .into(binding.imgImagenPerfilDPU);
+            }
         });
 
-        // Observar el resultado del cambio de contraseña
-        viewModel.getPasswordChangeResult().observe(this, result -> {
-            Toast.makeText(this, result, Toast.LENGTH_LONG).show();
+        viewModel.getIsLoading().observe(this, isLoading -> {
+            // Manejar loading (opcional: deshabilitar botones)
         });
     }
 }

@@ -74,4 +74,11 @@ public class SessionManager {
         editor.clear();
         editor.apply();
     }
+    public int getUserId() {
+        Estudiante estudiante = getEstudiante();
+        if (estudiante != null) {
+            return estudiante.getId(); // Accede al ID definido en tu modelo Estudiante
+        }
+        return -1; // Retorno de seguridad si no hay sesión
+    }
 }

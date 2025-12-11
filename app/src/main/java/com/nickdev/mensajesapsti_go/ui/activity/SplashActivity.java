@@ -13,7 +13,6 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // No necesitas un layout para el Splash, es solo lógica
 
         SessionManager sessionManager = new SessionManager(this);
 
